@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roulette Demo</title>
+  <style>
+    body {
+      background: #1e1e1e;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ffbb0f;
+      margin-bottom: 20px;
+    }
+
+    .roulette {
+      position: relative;
+      margin: 0 auto;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 10px solid #fff;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(0,0,0,0.7);
+      transform: rotate(0deg);
+      transition: transform 4s ease-out;
+    }
+
+    .number {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .red { background: #d32f2f; }
+    .black { background: #000; }
+
+    button {
+      margin-top: 25px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #ffbb0f;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #e6a80d;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffbb0f;
+    }
+
+    .pointer {
+      width: 0; 
+      height: 0; 
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 30px solid #ffbb0f;
+      margin: 20px auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 Roulette Demo</h1>
+  <div class="pointer"></div>
+  <div id="wheel" class="roulette"></div>
+  <button onclick="spin()">SPIN</button>
+  <div id="result"></div>
+
+  <script>
+    const wheel = document.getElementById("wheel");
+    const result = document.getElementById("result");
+
+    // Angka roulette (sederhana 12 angka)
+    const numbers = [
+      {num: 1, color: "red"},
+      {num: 2, color: "black"},
+      {num: 3, color: "red"},
+      {num: 4, color: "black"},
+      {num: 5, color: "red"},
+      {num: 6, color: "black"},
+      {num: 7, color: "red"},
+      {num: 8, color: "black"},
+      {num: 9, color: "red"},
+      {num: 10, color: "black"},
+      {num: 11, color: "red"},
+      {num: 12, color: "black"}
+    ];
+
+    // Buat tampilan roda
+    const slice = 360 / numbers.length;
+    numbers.forEach((n, i) => {
+      const div = document.createElement("div");
+      div.className = `number ${n.color}`;
+      div.style.transform = `rotate(${i * slice}deg) skewY(${90 - slice}deg)`;
+      div.innerHTML = `<div style="transform: skewY(-${90 - slice}deg) rotate(${slice/2}deg);">${n.num}</div>`;
+      wheel.appendChild(div);
+    });
+
+    let spinning = false;
+
+    function spin() {
+      if (spinning) return;
+      spinning = true;
+      result.textContent = "";
+
+      let spinDeg = 360 * 5 + Math.floor(Math.random() * 360); // 5 putaran + acak
+      wheel.style.transform = `rotate(${spinDeg}deg)`;
+
+      setTimeout(() => {
+        const actualDeg = spinDeg % 360;
+        const index = Math.floor((numbers.length - (actualDeg / slice)) % numbers.length);
+        const chosen = numbers[(index + numbers.length) % numbers.length];
+        result.textContent = `Hasil: ${chosen.num} (${chosen.color.toUpperCase()}) 🎯`;
+        spinning = false;
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
